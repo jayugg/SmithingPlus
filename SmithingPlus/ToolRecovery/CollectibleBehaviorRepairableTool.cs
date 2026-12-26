@@ -30,12 +30,15 @@ public class CollectibleBehaviorRepairableTool : CollectibleBehavior
             return;
         }
 
-        if (!WildcardUtil.Match(Core.Config.RepairableToolSelector, code.ToString()))
+        // Config is cleared on unload, while the creative search cache may still be building on a worker thread
+        if (Core.Config is not { } config) return;
+
+        if (!WildcardUtil.Match(config.RepairableToolSelector, code.ToString()))
             return;
         var brokenCount = inSlot.Itemstack.GetBrokenCount();
         if (brokenCount <= 0) return;
-        if (Core.Config.ShowRepairedCount) dsc.AppendLine(Lang.Get($"{LangKey} {{0}} times", brokenCount));
-        if (Core.Config.ShowRepairSmithName && inSlot.Itemstack.GetRepairSmith() is { } repairSmith)
+        if (config.ShowRepairedCount) dsc.AppendLine(Lang.Get($"{LangKey} {{0}} times", brokenCount));
+        if (config.ShowRepairSmithName && inSlot.Itemstack.GetRepairSmith() is { } repairSmith)
             dsc.AppendLine(Lang.Get("Last repaired by {0}", repairSmith));
     }
 }
